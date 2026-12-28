@@ -1,0 +1,48 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><title>Mirror controls</title>
+<style>
+:root{--bg:#0a090d;--text:#f1eef7;--dim:#958ea6;--accent:#ff6a13;--violet:#ac5cff;--g:rgb(255 255 255/.06);--rim:rgb(255 255 255/.17);--low:rgb(255 255 255/.06);--spring:linear(0,.16,.5,.82,1.02,1.09,1.07,1.02,.99,1)}
+:root[data-theme=light]{--bg:#f4f2f7;--text:#16121d;--dim:#67607a;--accent:#c94a00;--violet:#7a22d6;--g:rgb(255 255 255/.55);--rim:#fff;--low:rgb(0 0 0/.1)}
+*{box-sizing:border-box;margin:0}
+body{background:var(--bg);color:var(--text);font:12.5px/1.4 "Segoe UI Variable Text","Segoe UI",sans-serif;padding:12px;height:100vh;display:flex;flex-direction:column;gap:10px;user-select:none}
+.glass,button{background:var(--g);border:1px solid var(--low);box-shadow:inset 0 1px 0 var(--rim),0 8px 20px -16px #000;border-radius:12px;animation:in .5s cubic-bezier(.2,.8,.2,1) backwards;animation-delay:calc(var(--i,0)*30ms)}
+button{font:inherit;color:inherit;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:4px;padding:8px 2px;border-radius:11px;}
+button:hover{border-color:var(--rim)}button:active{opacity:.7}
+button:focus-visible{outline:2px solid var(--accent)}
+svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.pad{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.stop{flex-direction:row;justify-content:center;color:#f07178}
+.seg{display:flex;padding:3px;gap:3px;position:relative}
+.seg button{flex:1;border:0;box-shadow:none;background:none;padding:6px;animation:none}
+.seg button[aria-selected=true]{background:var(--g);box-shadow:inset 0 1px 0 var(--rim),inset 0 -2px 0 var(--violet)}
+ul{list-style:none;padding:4px 10px;overflow:auto;flex:1;min-height:0}
+li{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid var(--low);animation:in .4s backwards;animation-delay:calc(var(--i)*25ms)}
+li:last-child{border:0}li span:last-child{display:flex;gap:3px}
+kbd{font:600 11px "Segoe UI",sans-serif;padding:2px 6px;border-radius:5px;background:var(--g);box-shadow:inset 0 1px 0 var(--rim),0 2px 0 var(--low);white-space:nowrap}
+@keyframes in{from{opacity:0;translate:0 10px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+<body>
+<div class="pad" id="pad"></div>
+<div class="seg glass" role="tablist"><button role="tab" data-t="keys" aria-selected="true">Keyboard</button><button role="tab" data-t="mouse" aria-selected="false">Mouse</button></div>
+<ul class="glass" id="list"></ul>
+<button class="stop" data-c="stop">Stop mirroring</button>
+<script>
+const send = c => window.chrome?.webview?.postMessage(c);
+const I = {back:'<path d="m15 5-7 7 7 7"/>',home:'<path d="m3 11 9-8 9 8v10H3z"/>',recent:'<rect x="4" y="4" width="16" height="16" rx="3"/>',voldown:'<path d="M11 5 6 9H2v6h4l5 4zM16 12h6"/>',volup:'<path d="M11 5 6 9H2v6h4l5 4zM16 12h6M19 9v6"/>',power:'<path d="M12 2v10M18.4 6.6a9 9 0 1 1-12.8 0"/>',notif:'<path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9M10 21h4"/>',quick:'<path d="M4 7h16M4 17h16M9 4v6M15 14v6"/>',shot:'<path d="M3 8h4l2-3h6l2 3h4v12H3z"/><circle cx="12" cy="13" r="3"/>'};
+const names = {back:'Back',home:'Home',recent:'Recent',voldown:'Quieter',volup:'Louder',power:'Power',notif:'Alerts',quick:'Settings',shot:'Screenshot'};
+pad.innerHTML = Object.keys(I).map((k,i) => `<button data-c="${k}" style="--i:${i}"><svg viewBox="0 0 24 24">${I[k]}</svg><span>${names[k]}</span></button>`).join('');
+// scrcpy default shortcuts (Alt is the shortcut key)
+const help = {
+ keys:[['Home','Alt H'],['Back','Alt B'],['Recent apps','Alt S'],['Menu','Alt M'],['Power','Alt P'],['Volume','Alt ↑ ↓'],['Phone screen off','Alt O'],['Phone screen on','Alt Shift O'],['Rotate phone','Alt R'],['Rotate view','Alt ← →'],['Fullscreen','Alt F'],['Fit window','Alt W'],['Actual pixels','Alt G'],['Notifications','Alt N'],['Close panels','Alt Shift N'],['Copy, cut, paste','Ctrl C X V'],['Type PC clipboard','Alt Shift V'],['Show FPS','Alt I']],
+ mouse:[['Tap','Left click'],['Swipe','Left drag'],['Scroll','Wheel'],['Back','Right click'],['Home','Middle click'],['Recent apps','Rear side'],['Notifications','Front side'],['Quick settings','Front side ×2'],['Pinch zoom','Ctrl drag'],['Tilt','Shift drag'],['Install an app','Drop APK'],['Send a file','Drop file']]
+};
+const show = t => {
+ list.innerHTML = help[t].map(([a,k],i) => `<li style="--i:${i}"><span>${a}</span><span>${(/^(Alt|Ctrl|Shift)/.test(k) ? k.split(' ') : [k]).map(x => `<kbd>${x}</kbd>`).join('')}</span></li>`).join('');
+ document.querySelectorAll('[data-t]').forEach(b => b.setAttribute('aria-selected', b.dataset.t === t));
+};
+show('keys');
+document.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; b.dataset.t ? show(b.dataset.t) : send(b.dataset.c); });
+function saved() { const s = document.querySelector('[data-c=shot] span'); s.textContent = 'Saved'; setTimeout(() => s.textContent = 'Screenshot', 1600); }
+const theme = () => document.documentElement.dataset.theme = localStorage.getItem('lg-theme') || 'dark';
+theme(); addEventListener('storage', theme);
+</script>

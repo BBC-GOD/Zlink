@@ -1,0 +1,21 @@
+/* Zlink: where purple takes over from orange. Orange = actions, purple = selection and state. */
+.tab-ind, :root[data-theme] .tab-ind { background: var(--violet); }
+.tabs button .lg-ico { color: inherit; }
+.tabs button[aria-selected="true"], :root[data-theme="light"] .tabs button[aria-selected="true"] { color: #fff; }
+.tab-ind, :root[data-theme] .tab-ind { background: var(--violet-deep); }
+.seg button[aria-checked="true"] { color: #fff; }
+.lg-pill { background: var(--violet-deep); }
+.cats button[aria-selected="true"] { border-bottom-color: var(--violet); box-shadow: inset 0 1px 0 var(--rim), inset 0 -2px 0 var(--violet); }
+.dir-ind { box-shadow: inset 0 0 0 1px var(--violet); }
+.dirtabs button[data-live="true"] .arr { color: var(--violet); }
+.dev[aria-pressed="true"], .conv[aria-pressed="true"] { border-color: var(--violet); }
+.tile[data-sel="true"], .album[data-sel="true"] .acover { box-shadow: 0 0 0 2px var(--violet); }
+.tile[data-sel="true"] .chk, .album[data-sel="true"] .chk, .frow[data-sel="true"] .chk { background: var(--violet-deep); border-color: var(--violet); }
+.tile[data-sel="true"] .chk::after, .album[data-sel="true"] .chk::after, .frow[data-sel="true"] .chk::after { border-color: #fff; }
+.frow[data-sel="true"] { background: color-mix(in srgb, var(--violet) 14%, transparent); }
+.drop { border-color: var(--violet); background: color-mix(in srgb, var(--violet) 12%, transparent); }
+.node[data-active="true"] .laptop { color: var(--violet); }
+.strip[data-dir="push"] .rail-fill { background: var(--violet) !important; }
+.strip[data-dir="push"] .pkt { background: var(--violet); }
+.bub.me { background: var(--violet-deep); color: #fff; }
+.mark img { display: block; }

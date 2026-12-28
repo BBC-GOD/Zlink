@@ -1,0 +1,87 @@
+/* Liquid glass layer: loaded after the app styles */
+:root{--lg:rgb(255 255 255/.06);--lg-hi:rgb(255 255 255/.11);--rim:rgb(255 255 255/.16);--rim-lo:rgb(255 255 255/.05);--shade:rgb(0 0 0/.34);
+ --spring:linear(0,.16,.5 ,.82,1.02,1.09,1.07,1.02,.99,.985,1);--frost:blur(22px) saturate(165%)}
+:root[data-theme=light]{--lg:rgb(255 255 255/.48);--lg-hi:rgb(255 255 255/.72);--rim:rgb(255 255 255/.95);--rim-lo:rgb(20 30 50/.1);--shade:rgb(30 40 60/.14)}
+
+body,:root[data-theme=light] body{background:var(--bg);isolation:isolate}
+
+/* surfaces */
+:is(.rows,.strip,.xbar,.w,.mini-card,.pk-card,.toast,.callbar,.selbar,.dev,.ctl,.conv,.chipst,.icobtn,.apps-btn,details.log,details.wifi){
+ background-color:var(--lg);border:1px solid var(--rim-lo);
+ box-shadow:inset 0 1px 0 var(--rim),inset 0 -1px 0 var(--rim-lo),0 10px 30px -18px var(--shade)}
+:is(.pk-card,.toast,.callbar,.selbar){backdrop-filter:var(--frost)}
+:is(.rows,.strip,.xbar,.w,.mini-card){border-radius:14px}
+:is(.dev,.ctl,.conv,.apps-btn,details.log,details.wifi){border-radius:11px}
+:is(.chipst,.icobtn){border-radius:10px}
+details.wifi,details.log{padding-inline:12px}
+:is(.toast,.callbar,.selbar,.pk-card){background-color:color-mix(in srgb,var(--panel) 62%,transparent);border-radius:14px}
+.picker,:root[data-theme=light] .picker{background:color-mix(in srgb,var(--bg) 55%,transparent);backdrop-filter:blur(30px) saturate(150%)}
+
+/* tabs: a lens that stretches between sections */
+.tabs{padding:4px;gap:2px;border:1px solid var(--rim-lo);border-radius:14px;background:var(--lg);box-shadow:inset 0 1px 0 var(--rim)}
+.tabs button{display:flex;align-items:center;gap:8px;padding:8px 18px}
+.tab-ind{top:4px;bottom:4px;height:auto;border-radius:10px;background:var(--lg-hi);box-shadow:inset 0 1px 0 var(--rim),inset 0 -1px 0 var(--rim),0 6px 16px -8px var(--shade)}
+.tabs.ready .tab-ind{transition:transform .65s var(--spring),width .5s var(--spring)}
+.lg-ico{width:16px;height:16px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;transition:rotate .45s var(--spring),scale .45s var(--spring)}
+.row h3,.wifi summary,.log summary{display:flex;align-items:center;gap:9px}
+.row h3 .lg-ico{color:var(--accent)}
+
+/* controls */
+:is(.btn,.go,.ghost,.chip,.chips button,.ctl,.icobtn,.chipst,.apps-btn,.dev,.play){transition:scale .45s var(--spring),translate .45s var(--spring),background-color .25s,filter .25s,box-shadow .25s,color .25s}
+:is(.btn,.go,.ghost,.chip,.chips button,.ctl,.icobtn,.chipst,.apps-btn,.dev,.play):active:not(:disabled){scale:.94;translate:0;transition-duration:.08s}
+.btn,.field,#devSel{border-radius:10px}
+.field,#devSel{background:var(--inset);box-shadow:inset 0 1px 3px var(--shade);transition:border-color .25s,box-shadow .3s}
+.field:focus{border-color:var(--accent);box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 25%,transparent)}
+.go{display:flex;align-items:center;justify-content:center;gap:10px;border-radius:12px;box-shadow:inset 0 1px 0 rgb(255 255 255/.55),0 10px 24px -14px var(--accent);position:relative;overflow:hidden}
+.go::before{content:"";width:17px;height:17px;background:currentColor;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M7 4l13 8-13 8z'/%3E%3C/svg%3E") center/contain no-repeat}
+body[data-live=true] .go::before{mask-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect x='6' y='6' width='12' height='12' rx='2'/%3E%3C/svg%3E")}
+
+
+.seg{position:relative;background:var(--inset);border-radius:11px}
+.seg button{position:relative;z-index:1;transition:color .3s,scale .3s var(--spring)}
+.seg button:active{scale:.92}
+.seg button[aria-checked=true]{background:none}
+.lg-pill{position:absolute;left:0;top:0;border-radius:8px;background:var(--accent);box-shadow:inset 0 1px 0 rgb(255 255 255/.55);transition:translate .55s var(--spring),width .45s var(--spring)}
+
+.range input{appearance:none;background:transparent;height:24px}
+.range input::-webkit-slider-runnable-track{height:6px;border-radius:3px;background:linear-gradient(90deg,var(--accent) var(--fill,50%),var(--inset) 0)}
+.range input::-webkit-slider-thumb{appearance:none;width:26px;height:18px;margin-top:-6px;border-radius:7px;background:rgb(255 255 255/.92);box-shadow:0 3px 8px var(--shade),inset 0 -2px 4px rgb(0 0 0/.15);transition:scale .4s var(--spring),background-color .2s}
+.range input:active::-webkit-slider-thumb{scale:1.3;background:rgb(255 255 255/.35);box-shadow:inset 0 0 0 1px #fff,0 6px 14px var(--shade)}
+
+/* motion: entrances, expanding panels, gallery, toasts, progress */
+@keyframes rise{from{opacity:0;translate:0 14px;scale:.98}}
+.bar{animation:rise .6s var(--ease) backwards}
+.pane:not([hidden]) :is(.row,.action,details.log,.devices,.strip,.cats,.w,.dev,.conv,.nrow,.hrow){animation:rise .55s var(--ease) backwards;animation-delay:calc(var(--i,0)*45ms)}
+.slot.big{perspective:800px}
+.toast,.callbar,.pk-card{animation:pop .55s var(--spring) backwards}
+@keyframes pop{from{opacity:0;scale:.86;filter:blur(8px)}}
+:root{interpolate-size:allow-keywords}
+details::details-content{height:0;overflow:clip;opacity:0;transition:height .45s var(--ease),opacity .3s,content-visibility .45s allow-discrete}
+details[open]::details-content{height:auto;opacity:1}
+.fill,.meter2 i,.rail-fill{transition:width .5s var(--ease)}
+
+@media (prefers-reduced-motion:reduce){*,*::before,*::after,details::details-content{animation:none!important;transition:none!important}.lg-pill{transition:none}}
+@media (prefers-reduced-transparency:reduce){*{backdrop-filter:none!important}.rows,.tabs,.w,.strip,.toast{background-color:var(--panel)}}
+
+/* files, dashboard, pop-ups */
+:is(.tools .cats,.dirtabs,.vsw,.pk-list,.np,.mini,.mv-info){background-color:var(--lg);border:1px solid var(--rim-lo);border-radius:13px;box-shadow:inset 0 1px 0 var(--rim),0 10px 30px -18px var(--shade)}
+:is(.np,.mv-info){backdrop-filter:var(--frost)}
+.tools .cats{padding:3px;gap:2px}
+.cats button{display:flex;align-items:center;gap:7px;border:0;border-radius:9px;transition:background-color .3s,color .3s,scale .4s var(--spring)}
+.cats button[aria-selected=true]{background:var(--lg-hi);box-shadow:inset 0 1px 0 var(--rim),inset 0 -2px 0 var(--accent)}
+.cats button:active{scale:.93}
+:is(.nrow,.hrow,.czrow,.pk-row,.bub:not(.me),.chip,.apptile,.tile){background-color:var(--lg);box-shadow:inset 0 1px 0 var(--rim);border-radius:11px}
+:is(.nrow,.hrow,.czrow,.pk-row,.apptile):hover{background-color:var(--lg-hi)}
+.w{animation:rise .55s var(--ease) backwards}
+.mv-top{backdrop-filter:var(--frost)}
+:is(#reload,#dMini,#dCustom,.selbar .btn){display:inline-flex;align-items:center;gap:8px}
+
+/* light on the GPU */
+.apps-btn,.videos .badge,.play{backdrop-filter:none}
+
+/* nothing moves or animates under the pointer, and nothing is blurred live */
+*,*::before,*::after{backdrop-filter:none!important}
+:is(button,.tile,.album,.frow,.dev,.ctl,.apptile,.nrow,.hrow,.czrow,.pk-row,summary):is(:hover,:active){translate:none!important;scale:none!important;rotate:none!important}
+.tile,.tile *,.tile::before,.tile::after,.album,.album *,.frow,.frow *,.apptile,.apptile *,.lg-ico{transition:none!important}
+:is(.pk-card,.toast,.callbar,.selbar,.np,.mv-info){background-color:var(--panel)}
+.picker,:root[data-theme=light] .picker{background:color-mix(in srgb,var(--bg) 93%,transparent)}

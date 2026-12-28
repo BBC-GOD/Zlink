@@ -1,0 +1,92 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Zlink Nearby Share</title>
+<style>
+:root{color-scheme:light dark;--bg:#f4f2f7;--text:#17121f;--dim:#665f78;--line:#d8d3e3;--accent:#5b34d6;--on:#fff}
+@media(prefers-color-scheme:dark){:root{--bg:#0d0a16;--text:#ece9f5;--dim:#9b94b4;--line:#2b2540;--accent:#ac5cff;--on:#12091f}}
+*{box-sizing:border-box;margin:0}[hidden]{display:none!important}
+body{background:var(--bg);color:var(--text);font:16px/1.4 system-ui,sans-serif;max-width:480px;margin:auto;padding:calc(22px + env(safe-area-inset-top)) 22px 130px}
+.link{display:flex;align-items:center;gap:10px;font-size:13px;color:var(--dim)}
+.link i{flex:1;border-top:2px dashed var(--line)}body.on .link i{border-top:2px solid var(--accent)}
+h1{font-size:28px;line-height:1.15;letter-spacing:-.01em;margin:34px 0 8px;overflow-wrap:anywhere}p{color:var(--dim)}
+#msg:not(:empty){color:var(--text);border-left:3px solid var(--accent);padding-left:12px;margin-top:18px}
+button,.send{font:600 16px system-ui,sans-serif;border:1px solid var(--line);border-radius:10px;background:none;color:var(--text);min-height:48px;padding:0 18px}
+.go{background:var(--accent);border-color:var(--accent);color:var(--on)}
+#code{width:100%;margin:26px 0 12px;font:600 34px system-ui,sans-serif;font-variant-numeric:tabular-nums;letter-spacing:.3em;text-align:center;padding:12px 0;background:none;color:var(--text);border:0;border-bottom:2px solid var(--line);border-radius:0}
+#code:focus{outline:0;border-color:var(--accent)}#pair button{width:100%}
+#list{margin-top:26px}#list:empty::after{content:"Nothing is moving right now.";display:block;border-top:1px solid var(--line);padding-top:16px;color:var(--dim)}
+.r{border-top:1px solid var(--line);padding:16px 0}.r b{display:block;overflow-wrap:anywhere}.r small{display:block;color:var(--dim);font-size:13px;font-variant-numeric:tabular-nums}
+progress{display:block;width:100%;height:6px;margin-top:10px;accent-color:var(--accent)}
+.r span{display:flex;gap:8px;margin-top:12px}.r span button{flex:1;min-height:44px}
+.send{position:fixed;left:22px;right:22px;bottom:calc(18px + env(safe-area-inset-bottom));max-width:436px;margin:auto;display:grid;place-items:center;min-height:58px}
+.send input{position:absolute;opacity:0;width:1px;height:1px}.send:focus-within{outline:3px solid var(--text)}
+</style>
+<body>
+<div class="link"><span>This device</span><i></i><span id="pc">PC</span></div>
+<h1 id="title">Connecting</h1><p id="sub"></p><p id="msg" role="status"></p>
+<form id="pair" hidden><input id="code" inputmode="numeric" maxlength="6" autocomplete="off" placeholder="000000" aria-label="6-digit pairing code"><button class="go">Pair this device</button></form>
+<main id="main" hidden><div id="list"></div><label class="send go">Send files<input id="pick" type="file" multiple></label></main>
+<script>
+const $=s=>document.querySelector(s), files=new Map(), running=new Map(), rows=new Map();
+let token='';
+const api=(path,method='GET',body)=>fetch(path,{method,headers:{'x-token':token},body:body&&JSON.stringify(body)});
+const mb=n=>(n/1e6).toFixed(1)+' MB';
+function view(pc){
+  document.body.classList.toggle('on',!!token);$('#pair').hidden=!!token;$('#main').hidden=!token;
+  $('#title').textContent=token?'Connected to '+(pc||'your PC'):'Pair with your PC';
+  $('#sub').textContent=token?'Keep this page open. Closing it unpairs this device.':'Enter the code shown under the QR code in Zlink.';
+  if(pc)$('#pc').textContent=pc;
+}
+function reset(){token='';files.clear();rows.clear();$('#list').textContent='';running.forEach(p=>p.x.abort());$('#pc').textContent='PC';view()}
+async function pair(key){
+  const ua=navigator.userAgent, name=/Android/.test(ua)?'Android phone':/iPhone|iPad/.test(ua)?'iPhone':/Windows/.test(ua)?'Windows PC':'Device';
+  const r=await api('/pair','POST',{key,name});
+  if(r.ok){token=(await r.json()).token;$('#msg').textContent=''}
+  else $('#msg').textContent='That code did not work. Use the one now shown on the PC.';
+  view();
+}
+$('#pair').onsubmit=e=>{e.preventDefault();pair($('#code').value.trim()).catch(()=>{});$('#code').value=''};
+async function send(list){
+  for(const f of list){const r=await api('/offer','POST',{name:f.name,size:f.size});if(r.ok)files.set((await r.json()).id,f)}
+}
+$('#pick').onchange=e=>{send([...e.target.files]);e.target.value=''};
+addEventListener('dragover',e=>e.preventDefault());
+addEventListener('drop',e=>{e.preventDefault();if(token)send([...e.dataTransfer.files])});
+// closing the page unpairs; keepalive lets the request finish while the page goes away
+addEventListener('pagehide',()=>{if(!token)return;fetch('/bye',{method:'POST',headers:{'x-token':token},keepalive:true});reset()});
+function start(t){
+  const x=new XMLHttpRequest(), up=t.dir==='in', p={x,done:0,from:Date.now()};
+  running.set(t.id,p);
+  x.open(up?'PUT':'GET',(up?'/up':'/down')+'?id='+t.id);x.setRequestHeader('x-token',token);
+  (up?x.upload:x).onprogress=e=>p.done=e.loaded;
+  if(!up){x.responseType='blob';x.onload=()=>{if(x.status!==200)return;const a=document.createElement('a');a.href=URL.createObjectURL(x.response);a.download=t.name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),60000)}}
+  x.onloadend=()=>running.delete(t.id);
+  x.send(up?files.get(t.id):null);
+}
+function draw(items){
+  for(const [id,row] of rows) if(!items.some(t=>t.id===id)){row.remove();rows.delete(id)}
+  for(const t of items){
+    let row=rows.get(t.id);
+    if(!row){row=document.createElement('div');row.className='r';for(const tag of ['b','small','progress','span'])row.append(document.createElement(tag));rows.set(t.id,row);$('#list').append(row)}
+    const [name,info,bar,act]=row.children, p=running.get(t.id);
+    name.textContent=t.name;bar.hidden=!p;bar.max=t.size||1;bar.value=p?.done||0;
+    const speed=p?p.done/Math.max(1,(Date.now()-p.from)/1000):0;
+    info.textContent=(t.dir==='in'?'To PC, ':'From PC, ')+mb(t.size)+(p&&speed?`, ${mb(speed)}/s, ${Math.ceil((t.size-p.done)/speed)} s left`:t.state==='waiting'?', waiting for approval':', queued');
+    if(act.dataset.s!==t.state){
+      act.dataset.s=t.state;act.textContent='';
+      const add=(label,url,cls='')=>{const b=document.createElement('button');b.textContent=label;b.className=cls;b.onclick=()=>api(url+'id='+t.id,'POST');act.append(b)};
+      if(t.dir==='out'&&t.state==='waiting'){add('Decline','/answer?ok=0&');add('Accept','/answer?ok=1&','go')}else add('Cancel','/cancel?')
+    }
+    if(t.state==='ready'&&!p&&running.size<3){if(t.dir==='out'||files.has(t.id))start(t);else api('/cancel?id='+t.id,'POST')}
+  }
+}
+async function poll(){
+  try{
+    if(token){
+      const r=await api('/state');
+      if(r.status===401){reset();$('#msg').textContent='Disconnected. Scan the QR code again or enter the new code.'}
+      else if(r.ok){const s=await r.json();if(token){view(s.pc);draw(s.items);$('#msg').textContent=''}}
+    }
+  }catch{$('#msg').textContent='Cannot reach the PC. Check that both are on the same network and sharing is on.'}
+  setTimeout(poll,700);
+}
+(async()=>{const k=new URLSearchParams(location.hash.slice(1)).get('k');history.replaceState(null,'','/');if(k)await pair(k).catch(()=>{});view();poll()})();
+</script>
