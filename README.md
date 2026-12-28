@@ -1,101 +1,79 @@
+[README.md](https://github.com/user-attachments/files/36936593/README.1.md)
+<div align="center">
+
+<img src="Assets/icon.png" width="112" alt="Zlink icon">
+
 # Zlink
 
-Mirror an Android phone on your PC. Control it with the mouse and keyboard, and hear its sound through your PC headphones.
+**Your Android phone, on your Windows PC.**
 
-The interface is an HTML page (`wwwroot/index.html`) shown inside a small Windows app. The app drives scrcpy and adb, which are downloaded and bundled by the build script.
+Mirror the screen, control it with mouse and keyboard, move files and use the camera as a webcam.
 
-## Build
+![Windows](https://img.shields.io/badge/Windows-10%20%7C%2011-111111?style=flat-square)
+![Android](https://img.shields.io/badge/Android-phone-111111?style=flat-square)
+![.NET](https://img.shields.io/badge/.NET-8-111111?style=flat-square)
 
-1. Install the .NET 8 SDK.
-2. Double-click `BUILD-WINDOWS.bat`.
-3. Run `publish\Zlink.exe`.
+[**Download the latest release**](../../releases/latest)
 
-If the scrcpy download fails, put the scrcpy win64 zip (still zipped) next to the script, or extract it into a `scrcpy` folder here, and run it again. The build stops if any scrcpy file is missing.
+</div>
 
-## Phone setup
+---
 
-1. Settings, About phone, tap Build number 7 times.
-2. Developer options, turn on USB debugging.
-3. Connect the USB cable and tap Allow on the phone.
+## Install
 
-Sound forwarding needs Android 11 or newer. Wireless mode: Developer options, Wireless debugging.
+1. Open the [**Releases**](../../releases/latest) tab.
+2. Download `Zlink-Setup.exe`.
+3. Run it. No administrator rights are needed to install.
+4. Open **Zlink** from the Desktop or Start menu.
 
-## Two-way gallery
+> If Windows shows "Windows protected your PC", choose **More info**, then **Run anyway**. This appears because the installer is not code-signed.
 
-Under the percentage bar, two tabs choose the direction: Phone to PC and PC to Phone. Both use the same gallery, covers, play buttons, selection circles and bottom bar. In PC to Phone, your Pictures, Videos, Music, Documents, Downloads and Desktop folders are shown; select files and press Send to phone. Dragging files from Windows onto the window still works for anything outside those folders.
+## Connect your phone
 
-## File transfer tab
+1. On the phone, open **Settings > About phone** and tap **Build number** 7 times.
+2. Open **Developer options** and turn on **USB debugging**.
+3. Connect the USB cable and tap **Allow** on the phone.
 
-- Browse the phone like a gallery: Photos (with covers), Videos, Music (with a play button) and Files.
-- Click the circle on a tile to select, then Save to PC. Files go to Downloads\Zlink unless you change the folder.
-- Send from PC, or drag files from Windows onto the window. Photos go to Pictures/Zlink, videos to Movies/Zlink, music to Music/Zlink, everything else to Download/Zlink on the phone.
-- The bar shows percent, speed and time left, and the packets between the phone and the PC icon fly in the direction of the transfer.
+To connect without a cable, use **Wireless debugging** in Developer options.
 
-## Exact folder on the phone
+## Features
 
-In the File transfer tab, click the Phone folder chip to browse the phone like a file manager (Internal storage, DCIM, Download and so on), create new folders, and choose where files from your PC are copied. Choose Auto by type to go back to sorting by file type.
+| Area | What you can do |
+| --- | --- |
+| **Mirror** | Control the phone with mouse and keyboard, hear its sound on the PC, open any app directly, and mirror several phones at once |
+| **File transfer** | Browse photos, videos, music and documents like a gallery, send in both directions, drag and drop, and pick the exact folder |
+| **Webcam** | Use the phone camera on the PC, take photos, record video, and adjust zoom, color and exposure |
+| **Dashboard** | See battery, storage and network details, notifications, calls and SMS, and control flashlight, lock and reboot |
+| **Nearby Share** | Send files between this PC and paired phones or PCs on your local network, through a browser |
+| **Tools** | Sync clipboard text and links, run speed and packet loss tests, and take screenshots |
 
-## Wallpaper on the phone icon
+The app has dark and light themes, a mini always-on-top window, a tray icon and automatic Wi-Fi reconnection.
 
-When a phone is connected, its wallpaper appears inside the phone in the Mirror tab and its main colors tint the glow around it. It disappears when the phone is unplugged.
-Normal Android phones do not let adb read the wallpaper file, so the app captures it by itself as soon as the phone is connected, awake and unlocked: it presses Home once and keeps a soft snapshot. If the phone is locked it waits and tries again. Capture again redoes it on demand. Rooted phones, emulators and some custom ROMs are read directly with no button needed.
+## Requirements
 
-## Dashboard tab
+| Feature | Needs |
+| --- | --- |
+| App | Windows 10 or 11, 64-bit |
+| Phone sound | Android 11 or newer |
+| Webcam | Android 12 or newer |
 
-Phone information (device, battery, storage, network, hardware, live status with latency), quick controls (flashlight, do not disturb, lock, wake, reboot, shut down), phone notifications on Windows, incoming call alerts, an SMS manager, connection history, per-phone profiles, dark and light themes, a mini always-on-top window, a tray icon that keeps Zlink running in the background, and automatic reconnection for phones used over Wi-Fi. Use Customize to show, hide and reorder the widgets.
+## Good to know
 
-Notes:
-- Notifications, calls and SMS are read through adb. Some phones or Android versions block parts of this.
-- The flashlight uses the Flashlight tile in the phone quick settings. SMS send opens a prefilled message and taps Send for you.
-- App names in the apps list are worked out from package names, and the icons are colored tiles.
+- **Webcam in Zoom, Meet, Discord or OBS:** press **Install camera** once (administrator permission is asked), then choose **Zlink Camera**. Apps that only accept Media Foundation cameras, such as Windows Camera, will not list it. Press **Remove camera** before uninstalling. The phone microphone is not included.
+- **Notifications, calls and SMS:** some phones or Android versions block parts of this.
+- **Clipboard sync:** off by default. History is stored unencrypted on your PC.
+- **Phone helper:** a small program runs on the phone through ADB to read app names and control the flashlight. No app is installed and no root is needed.
 
-## Apps without mirroring
+## Build from source
 
-In the Mirror tab, the round button next to the big phone lists every app on the phone. Pick one and the phone is mirrored with that app opened. If the phone is already mirrored, the app simply opens on it. Several phones can be mirrored at once.
+1. Install the [.NET 8 SDK](https://dotnet.microsoft.com/download/dotnet/8.0).
+2. Run `BUILD-WINDOWS.bat`. It downloads scrcpy and adb and builds the app into `publish`.
+3. Optional: run `MAKE-INSTALLER.bat` to create `Zlink-Setup.exe`.
 
-## Speed and smoothness
+## Built with
 
-- Low latency mirroring is on by default: smaller audio buffer, encoder low-latency hint and the faster Windows renderer. For even less delay use a lower resolution (1280) and 30 or 60 fps.
-- Phones are detected the moment they are plugged in (no polling), and background scans of notifications pause while you mirror or transfer.
-- The phone ring, transfer packets and progress bar run on the GPU, and long galleries only draw what is on screen.
-
-## On-phone helper
-
-`helper/phonelink.jar` is a tiny program (source in `helper-src/Helper.java`) that the app runs on the phone through adb as the shell user. Nothing is installed and no root is needed. It gives the real app names and icons (sorted A to Z in the apps list) and turns the flashlight on and off directly. The flashlight stays on while Zlink is connected.
-To rebuild it: compile Helper.java against android.jar (API 23) and convert it with dx into phonelink.jar.
-
-## Files
-
-- `wwwroot/index.html` the interface
-- `MainWindow.xaml.cs` links the interface to the app
-- `Scrcpy.cs` runs adb and scrcpy
-- `Files.cs` lists files, makes thumbnails and runs transfers
-- `Assets/` the app icon
-- `wwwroot/switch.css` the switches
-- `wwwroot/zlink.css` purple accents
-
-## Share it as one file
-
-Run `BUILD-WINDOWS.bat` first, then double-click `MAKE-INSTALLER.bat`. It does not build the app again: it packs the `publish` folder and writes a single `Zlink-Setup.exe` next to it. Send that one file instead of the folder.
-
-On the other PC, running `Zlink-Setup.exe` copies the app to `%LocalAppData%\Programs\Zlink` (no administrator rights), adds a Desktop and a Start menu shortcut, installs the Microsoft WebView2 runtime if it is missing, and registers an entry in Settings, Apps so it can be uninstalled normally.
-
-Windows may show "Windows protected your PC" the first time, because the file is not code-signed. Choose More info, then Run anyway.
-
-## Photos, videos, music and documents
-
-The File transfer tab works like a phone gallery. Photos and Videos have a Pictures / Albums switch, and each album can be opened or selected as a whole. Photos open in a viewer with zoom, rotate, Edit, Share, Open and Details. Videos use a custom player (seek bar, play/pause, 10 s skip, volume, speed, full screen). Music plays in a bar at the bottom with previous/next, seek, volume, shuffle and repeat. Documents open a preview (PDF and text) or an info card.
-
-Edit, Share and Open act on a copy of the file on this PC. Share puts the file on the clipboard so it can be pasted into a chat, email or folder. Icons are from Lucide (lucide.dev), embedded in the page so the app works offline.
-
-## Webcam tab
-
-Uses the phone camera as a webcam (Android 12 or newer). Zoom with the mouse wheel over the picture, drag to move, double-click to reset. Phone zoom and flashlight act on the phone; exposure, color, sharpness, mirror and rotation are applied on the PC. Photos go to Pictures\\Zlink and recordings to Videos\\Zlink.
-
-For Zoom, Meet, Discord or OBS to see it, press Install camera (asks for administrator permission once) and choose "Zlink Camera" in that app. It is a DirectShow camera built on Unity Capture (MIT, Copyright (c) 2018 Bernhard Schelling, github.com/schellingb/UnityCapture), so apps that only accept Media Foundation cameras, such as the Windows Camera app, will not list it. Press Remove camera before uninstalling Zlink. The phone microphone is not included.
-
-## Tools tab
-
-- **Clipboard**: text and links sync both ways while "Clipboard sync" is on (off by default). History is kept on this PC, unencrypted. Images copied on the phone cannot be read over ADB.
-- **Network**: response time, Wi-Fi link, phone traffic, speed test, packet loss and connection history. Measurements run only while the page is open (the history uses the checks Zlink already makes).
-
+- [scrcpy](https://github.com/Genymobile/scrcpy) and ADB for mirroring and phone access
+- .NET 8, WPF and WebView2 for the app and its HTML interface
+- [Unity Capture](https://github.com/schellingb/UnityCapture) (MIT, Copyright (c) 2018 Bernhard Schelling) for the virtual camera
+- [QRCoder](https://github.com/codebude/QRCoder) for pairing codes
+- [Lucide](https://lucide.dev) icons
