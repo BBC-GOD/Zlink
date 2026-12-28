@@ -23,8 +23,8 @@ using Microsoft.Win32;
 [assembly: AssemblyTitle("Zlink Setup")]
 [assembly: AssemblyProduct("Zlink")]
 [assembly: AssemblyCompany("Zlink")]
-[assembly: AssemblyVersion("1.0.0.0")]
-[assembly: AssemblyFileVersion("1.0.0.0")]
+[assembly: AssemblyVersion("1.0.1.0")]
+[assembly: AssemblyFileVersion("1.0.1.0")]
 
 static class Theme
 {
@@ -165,7 +165,7 @@ class GlassSwitch : CheckBox
 static class App
 {
     public const string Name = "Zlink";
-    public const string Version = "1.0.0";
+    public const string Version = "1.0.1";
     public const string ExeName = "Zlink.exe";
     public const string UninstallExe = "Uninstall.exe";
     public const string ManifestFile = ".phonelink-files";
