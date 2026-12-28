@@ -14,7 +14,7 @@ namespace Zlink;
 /// <summary>LAN file sharing over HTTPS. Phones and other PCs join from their browser after pairing.</summary>
 public class NearbyShare
 {
-    const int Port = 47800, BeaconPort = 47801;
+    const int Port = 47800, BeaconPort = 47801, MaxCodeMisses = 10;
 
     class Device { public string Id = "", Name = "", Token = ""; public DateTime Seen; public bool Auto; }
     class Item
@@ -70,6 +70,7 @@ public class NearbyShare
             _listener.Start();
             _run = new CancellationTokenSource();
             _url = $"https://{LanIp()}:{Port}/";
+            _misses = 0;
             NewKey();
             _ = Accept(cert, _run.Token);
             _ = Listen(_run.Token);
@@ -174,7 +175,7 @@ public class NearbyShare
 
     void NewKey()
     {
-        _key = Secret(); _code = RandomNumberGenerator.GetInt32(100000, 1000000).ToString(); _misses = 0;
+        _key = Secret(); _code = RandomNumberGenerator.GetInt32(100000, 1000000).ToString();
         using var data = new QRCodeGenerator().CreateQrCode($"{_url}#k={_key}", QRCodeGenerator.ECCLevel.M);
         _qr = "data:image/png;base64," + Convert.ToBase64String(new PngByteQRCode(data).GetGraphic(6));
     }
@@ -186,7 +187,7 @@ public class NearbyShare
             var now = DateTime.UtcNow;
             var state = JsonSerializer.SerializeToElement(new
             {
-                type = "nb", on = _run != null, url = _url, code = _code, qr = _qr,
+                type = "nb", on = _run != null, url = _url, code = _misses < MaxCodeMisses ? _code : "(blocked: turn sharing off and on)", qr = _qr,
                 devices = _devices.Select(d => new { d.Id, d.Name, d.Auto, online = (now - d.Seen).TotalSeconds < 6 }),
                 peers = _peers.Where(p => (now - p.Value.Seen).TotalSeconds < 10).Select(p => new { id = p.Key, p.Value.Name, p.Value.Url }),
                 items = _items, history = _history.Take(50)
@@ -294,14 +295,16 @@ public class NearbyShare
                 object? result = null;
                 lock (_gate)
                 {
-                    if (Same(key, _key) || Same(key, _code))
+                    // the short code can be guessed, so it stops working after too many wrong tries; the QR key still works
+                    if (Same(key, _key) || (_misses < MaxCodeMisses && Same(key, _code)))
                     {
                         var name = (j.GetProperty("name").GetString() ?? "Device").Trim();
                         var d = new Device { Id = Guid.NewGuid().ToString("N"), Name = name[..Math.Min(name.Length, 40)], Token = Secret(), Seen = DateTime.UtcNow };
-                        _devices.Add(d); NewKey();
+                        _devices.Add(d); _misses = 0; NewKey();
                         result = new { token = d.Token };
                     }
-                    else if (++_misses >= 5) NewKey(); // stops code guessing
+                    else if (key.Length == _code.Length && _misses < MaxCodeMisses && ++_misses == MaxCodeMisses)
+                        Toast("Too many wrong pairing codes. Scan the QR code, or turn sharing off and on.");
                 }
                 if (result == null) await Task.Delay(1000, stop);
                 await Reply(result ?? new { }, result == null ? 403 : 200);
@@ -395,6 +398,7 @@ public class NearbyShare
                 for (var i = 2; File.Exists(dest); i++)
                     dest = System.IO.Path.Combine(SaveDir, $"{System.IO.Path.GetFileNameWithoutExtension(t.Name)} ({i}){System.IO.Path.GetExtension(t.Name)}");
                 File.Move(part, dest);
+                MarkAsFromNetwork(dest);
                 t.Name = System.IO.Path.GetFileName(dest);
                 await Write(s, 200, "application/json", "{}"u8.ToArray(), stop);
             }
@@ -405,6 +409,13 @@ public class NearbyShare
             if (up && !ok) try { File.Delete(part); } catch { }
             lock (_gate) Finish(t, ok ? "done" : "failed");
         }
+    }
+
+    // lets Windows warn before a received program or script is run (needs NTFS; other drives have no such mark)
+    static void MarkAsFromNetwork(string path)
+    {
+        try { File.WriteAllText(path + ":Zone.Identifier", "[ZoneTransfer]\r\nZoneId=3\r\n"); }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or NotSupportedException) { }
     }
 
     static async Task Write(Stream s, int status, string type, byte[] body, CancellationToken stop)
