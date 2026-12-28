@@ -3,6 +3,9 @@
 param([Parameter(Mandatory=$true)][string]$Out, [string[]]$From = @())
 $ErrorActionPreference = 'Stop'
 $ProgressPreference = 'SilentlyContinue'
+# the version that is downloaded; to update, change both lines using SHA256SUMS.txt from the scrcpy release
+$version = 'v5.2'
+$sha256 = 'f5f70ed1f7fa09577f1b6d79743623bfd52f325c5e4d3c37eec6771d8234e0fa'
 $need = 'scrcpy.exe', 'scrcpy-server', 'adb.exe', 'AdbWinApi.dll', 'AdbWinUsbApi.dll'
 
 function Missing($dir) { $need | Where-Object { -not (Test-Path -LiteralPath (Join-Path $dir $_) -PathType Leaf) } }
@@ -39,12 +42,11 @@ try {
     foreach ($try in 1..3) {
         $zip = $null
         try {
-            $release = Invoke-RestMethod 'https://api.github.com/repos/Genymobile/scrcpy/releases/latest' -Headers @{ 'User-Agent' = 'Zlink' }
-            $asset = $release.assets | Where-Object { $_.name -like 'scrcpy-win64-*.zip' } | Select-Object -First 1
-            if (-not $asset) { throw 'No Windows build found in the latest scrcpy release.' }
-            $zip = Join-Path $env:TEMP $asset.name
-            Write-Host "Downloading $($asset.name), try $try of 3 ..."
-            Invoke-WebRequest $asset.browser_download_url -OutFile $zip -UseBasicParsing
+            $name = "scrcpy-win64-$version.zip"
+            $zip = Join-Path $env:TEMP $name
+            Write-Host "Downloading $name, try $try of 3 ..."
+            Invoke-WebRequest "https://github.com/Genymobile/scrcpy/releases/download/$version/$name" -OutFile $zip -UseBasicParsing
+            if ((Get-FileHash -LiteralPath $zip -Algorithm SHA256).Hash -ne $sha256) { throw "Unexpected contents in $name" }
             Unpack $zip
         }
         catch { Write-Host "Download failed: $($_.Exception.Message)" }
