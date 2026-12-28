@@ -14,7 +14,7 @@ Mirror the screen, control it with mouse and keyboard, move files and use the ca
 ![Android](https://img.shields.io/badge/Android-phone-111111?style=flat-square)
 ![.NET](https://img.shields.io/badge/.NET-8-111111?style=flat-square)
 
-![Zlink screenshot](Assets/screenshot.png)   ![Zlink screenshot](Assets/screenshot1.png)   ![Zlink screenshot](Assets/screenshot2.png)
+
 [**Download the latest release**](../../releases/latest)
 
 </div>
