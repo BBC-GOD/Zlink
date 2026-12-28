@@ -4,7 +4,7 @@ Zlink brings your Android phone to your Windows PC. Mirror the screen, control i
 
 
 
-[README (1).md](https://github.com/user-attachments/files/36936427/README.1.md)
+(https://github.com/user-attachments/files/36936427/README.1.md)
 <div align="center">
 
 <img src="Assets/icon.png" width="112" alt="Zlink icon">
