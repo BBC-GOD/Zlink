@@ -47,7 +47,6 @@ h1{font-size:clamp(3.4rem,11vw,7rem);line-height:1;letter-spacing:-.05em;font-we
 .tag{font-size:clamp(1.25rem,3vw,1.8rem);font-weight:600;margin-top:12px;letter-spacing:-.02em;text-wrap:balance}
 .sub{color:var(--mu);max-width:540px;margin:12px auto 30px;text-wrap:balance}
 .cta{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
-.ghost.btn{color:var(--tx)}
 .meta{font-size:.78rem;color:var(--mu);margin-top:16px}
 .frame{padding:10px;border-radius:24px}.frame img{border-radius:15px;width:100%;height:auto}
 header .frame{margin-top:56px}
@@ -69,8 +68,6 @@ h3{font-size:1.1rem;letter-spacing:-.01em;margin-bottom:8px}
 .card p,.step p,details p{color:var(--mu);font-size:.9rem}
 .chips{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:20px}
 .chips span{font-size:.8rem;padding:8px 16px;border-radius:99px;background:rgb(255 255 255/.07);box-shadow:inset 0 1px 0 rgb(255 255 255/.18)}
-.video{padding:12px}
-.video iframe{display:block;width:100%;aspect-ratio:16/9;border:0;border-radius:18px;background:#000}
 .steps{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;list-style:none;counter-reset:s}
 .step{padding:28px;counter-increment:s}
 .step::marker{content:""}
@@ -91,7 +88,7 @@ footer{text-align:center;color:var(--mu);font-size:.8rem;padding:36px 16px}
 
 <nav class="glass refract">
  <a class="brand" href="#top"><img src="assets/icon.png" alt="">Zlink</a>
- <a class="l" href="#features">Features</a><a class="l" href="#video">Video</a><a class="l" href="#setup">Setup</a>
+ <a class="l" href="#features">Features</a><a class="l" href="#setup">Setup</a>
  <a class="l" href="https://github.com/BBC-GOD/Zlink">GitHub</a>
  <a class="btn main" href="https://github.com/BBC-GOD/Zlink/releases/latest/download/Zlink-Setup.exe">Download</a>
 </nav>
@@ -104,7 +101,6 @@ footer{text-align:center;color:var(--mu);font-size:.8rem;padding:36px 16px}
  <p class="sub">Mirror the screen, control it with mouse and keyboard, move files and use the camera as a webcam.</p>
  <div class="cta">
   <a class="btn main" href="https://github.com/BBC-GOD/Zlink/releases/latest/download/Zlink-Setup.exe"><svg class="i" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <path d="M12 15V3" /> <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" /> <path d="m7 10 5 5 5-5" /> </svg> Download for Windows</a>
-  <a class="btn ghost glass refract" href="#video"><svg class="i" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <path d="M5 5a2 2 0 0 1 3.008-1.728l11.997 6.998a2 2 0 0 1 .003 3.458l-12 7A2 2 0 0 1 5 19z" /> </svg> Watch the video</a>
  </div>
  <p class="meta">Free and open source. Windows 10 or 11, 64-bit.</p>
  <div class="frame glass"><img src="assets/mirror.webp" width="1176" height="801" alt="Zlink mirror settings screen"></div>
@@ -135,13 +131,6 @@ footer{text-align:center;color:var(--mu);font-size:.8rem;padding:36px 16px}
   <article class="card glass"><div class="ic"><svg class="i" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <circle cx="18" cy="5" r="3" /> <circle cx="6" cy="12" r="3" /> <circle cx="18" cy="19" r="3" /> <line x1="8.59" x2="15.42" y1="13.51" y2="17.49" /> <line x1="15.41" x2="8.59" y1="6.51" y2="10.49" /> </svg></div><h3>Nearby Share</h3><p>Send files between this PC and paired phones or PCs on your local network, through a browser.</p></article>
  </div>
  <div class="chips"><span>Clipboard sync</span><span>Speed test</span><span>Packet loss test</span><span>Screenshots</span><span>Auto Wi-Fi reconnect</span><span>No root needed</span></div>
-</section>
-
-<section id="video">
- <h2>See Zlink in action</h2>
- <p class="lead">A video walkthrough of the app.</p>
- <div class="video glass"><iframe src="https://www.youtube-nocookie.com/embed/nNo5cauILYI" title="Zlink video" loading="lazy" referrerpolicy="strict-origin-when-cross-origin" allow="accelerometer; encrypted-media; gyroscope; picture-in-picture; fullscreen" allowfullscreen></iframe></div>
- <p class="meta" style="text-align:center"><a href="https://youtu.be/nNo5cauILYI">Watch on YouTube</a></p>
 </section>
 
 <section id="setup">
