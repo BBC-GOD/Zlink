@@ -1,0 +1,206 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Zlink: your Android phone on your Windows PC</title>
+<meta name="description" content="Mirror and control your Android phone, move files and use its camera as a webcam. Free and open source for Windows 10 and 11.">
+<meta name="theme-color" content="#0a090d">
+<link rel="icon" href="assets/favicon.png">
+<style>
+@font-face{font-family:Sora;src:url(assets/sora.woff2) format("woff2");font-weight:100 800;font-display:swap}
+:root{--o:#ff6a13;--v:#ac5cff;--vd:#8b30e8;--bg:#0a090d;--tx:#f1eef7;--mu:#aaa3bd}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth;scroll-padding-top:100px}
+body{font-family:Sora,system-ui,sans-serif;background:var(--bg);color:var(--tx);line-height:1.65;overflow-x:hidden}
+a{color:inherit}img{max-width:100%;display:block}
+:focus-visible{outline:2px solid var(--o);outline-offset:3px}
+.sky{position:fixed;inset:0;z-index:-1;overflow:hidden}
+.sky i{position:absolute;width:70vmax;height:70vmax;border-radius:50%;animation:drift 22s ease-in-out infinite alternate}
+.sky i:nth-child(1){background:radial-gradient(closest-side,rgb(139 48 232/.55),transparent);left:-25vmax;top:-20vmax}
+.sky i:nth-child(2){background:radial-gradient(closest-side,rgb(255 106 19/.42),transparent);right:-30vmax;top:5vmax;animation-delay:-8s}
+.sky i:nth-child(3){background:radial-gradient(closest-side,rgb(122 34 214/.45),transparent);left:15vw;bottom:-40vmax;animation-delay:-15s}
+@keyframes drift{to{transform:translate(9vmax,7vmax) scale(1.15)}}
+.wrap{width:min(1120px,100% - 32px);margin-inline:auto}
+.glass{position:relative;isolation:isolate;background:linear-gradient(160deg,rgb(255 255 255/.11),rgb(255 255 255/.035) 45%,rgb(255 255 255/.07));
+ -webkit-backdrop-filter:blur(22px) saturate(180%);backdrop-filter:blur(22px) saturate(180%);border-radius:28px;
+ box-shadow:inset 0 1px 1px rgb(255 255 255/.35),inset 0 -1px 1px rgb(255 255 255/.12),inset 0 0 24px rgb(255 255 255/.04),0 24px 60px -28px rgb(0 0 0/.8)}
+.glass::before{content:"";position:absolute;inset:0;border-radius:inherit;padding:1px;pointer-events:none;
+ background:linear-gradient(135deg,rgb(255 255 255/.55),transparent 30% 65%,rgb(255 255 255/.28));
+ -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude}
+.glass::after{content:"";position:absolute;inset:0;border-radius:inherit;z-index:-1;pointer-events:none;opacity:0;transition:opacity .3s;
+ background:radial-gradient(260px circle at var(--mx,50%) var(--my,0),rgb(255 255 255/.13),transparent 70%)}
+.glass:hover::after{opacity:1}
+nav{position:fixed;top:14px;left:50%;translate:-50% 0;width:min(820px,100% - 24px);display:flex;align-items:center;gap:6px;padding:8px 8px 8px 14px;border-radius:99px;z-index:10}
+nav .brand{display:flex;align-items:center;gap:10px;font-weight:700;text-decoration:none;margin-right:auto}
+nav .brand img{width:30px;height:30px}
+nav a.l{font-size:.85rem;color:var(--mu);text-decoration:none;padding:6px 12px;border-radius:99px}
+nav a.l:hover{color:var(--tx);background:rgb(255 255 255/.1)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;font-weight:600;text-decoration:none;border-radius:99px;padding:15px 28px;transition:scale .4s cubic-bezier(.3,1.7,.5,1),filter .2s}
+.btn:hover{scale:1.04;filter:brightness(1.1)}.btn:active{scale:.96}
+.main{background:linear-gradient(120deg,#ff8a2b,var(--o) 45%,#e8520a);color:#170801;box-shadow:inset 0 1px 1px rgb(255 255 255/.7),inset 0 -3px 8px rgb(120 30 0/.35),0 14px 40px -12px rgb(255 106 19/.75)}
+nav .btn{padding:8px 18px;font-size:.85rem}
+.i{width:20px;height:20px;flex:none}
+header{text-align:center;padding:140px 0 40px}
+header .logo{width:132px;height:132px;margin:0 auto 18px;filter:drop-shadow(0 18px 40px rgb(139 48 232/.6))}
+h1{font-size:clamp(3.4rem,11vw,7rem);line-height:1;letter-spacing:-.05em;font-weight:800;padding-bottom:.08em;background:linear-gradient(100deg,#ffa45c,#ff6a13 30%,#ac5cff 75%,#c99bff);-webkit-background-clip:text;background-clip:text;color:transparent}
+.tag{font-size:clamp(1.25rem,3vw,1.8rem);font-weight:600;margin-top:12px;letter-spacing:-.02em;text-wrap:balance}
+.sub{color:var(--mu);max-width:540px;margin:12px auto 30px;text-wrap:balance}
+.cta{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
+.ghost.btn{color:var(--tx)}
+.meta{font-size:.78rem;color:var(--mu);margin-top:16px}
+.frame{padding:10px;border-radius:24px}.frame img{border-radius:15px;width:100%;height:auto}
+header .frame{margin-top:56px}
+section{padding:80px 0 0}
+h2{font-size:clamp(1.8rem,4.5vw,2.8rem);letter-spacing:-.035em;line-height:1.15;text-align:center;text-wrap:balance;margin-bottom:12px}
+.lead{color:var(--mu);text-align:center;max-width:520px;margin:0 auto 34px;text-wrap:balance}
+.tabs{display:flex;width:max-content;max-width:100%;margin:0 auto 22px;padding:5px;border-radius:99px;gap:2px}
+.tabs button{font:600 .88rem Sora,system-ui,sans-serif;color:var(--mu);background:none;border:0;padding:10px 20px;cursor:pointer;position:relative;z-index:1;border-radius:99px;transition:color .3s}
+.tabs button[aria-selected=true]{color:#fff}
+.lens{position:absolute;top:5px;bottom:5px;left:0;border-radius:99px;background:linear-gradient(130deg,var(--vd),#a44bff);box-shadow:inset 0 1px 1px rgb(255 255 255/.6),0 8px 22px -8px var(--vd);transition:translate .55s cubic-bezier(.3,1.45,.5,1),width .4s}
+.panel p{text-align:center;color:var(--mu);max-width:600px;margin:18px auto 0}
+.panel:not([hidden]){animation:in .5s ease}
+@keyframes in{from{opacity:0;translate:0 12px}}
+.bento{display:grid;grid-template-columns:repeat(6,1fr);gap:16px}
+.card{grid-column:span 2;padding:28px}.card.wide{grid-column:span 3}
+.card .ic{width:50px;height:50px;border-radius:16px;display:grid;place-items:center;margin-bottom:18px;color:#fff;background:linear-gradient(140deg,var(--o),var(--vd));box-shadow:inset 0 1px 1px rgb(255 255 255/.55)}
+.card .ic .i{width:24px;height:24px}
+h3{font-size:1.1rem;letter-spacing:-.01em;margin-bottom:8px}
+.card p,.step p,details p{color:var(--mu);font-size:.9rem}
+.chips{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:20px}
+.chips span{font-size:.8rem;padding:8px 16px;border-radius:99px;background:rgb(255 255 255/.07);box-shadow:inset 0 1px 0 rgb(255 255 255/.18)}
+.video{padding:12px}
+.video iframe{display:block;width:100%;aspect-ratio:16/9;border:0;border-radius:18px;background:#000}
+.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;list-style:none;counter-reset:s}
+.step{padding:28px;counter-increment:s}
+.step::marker{content:""}
+.step b{display:block;font-size:3rem;line-height:1;margin-bottom:14px;color:var(--o)}
+.step:nth-child(2) b{color:#e0637f}.step:nth-child(3) b{color:var(--v)}
+.faq{max-width:760px;margin:auto;display:grid;gap:10px}
+details{border-radius:20px;padding:18px 24px}summary{cursor:pointer;font-weight:600;font-size:.95rem}details p{margin-top:10px}
+.end{text-align:center;padding:56px 24px;margin-top:90px}
+.end img{width:80px;margin:0 auto 16px}.end h2{margin-bottom:24px}
+footer{text-align:center;color:var(--mu);font-size:.8rem;padding:36px 16px}
+@media(max-width:820px){nav a.l{display:none}.card,.card.wide{grid-column:span 6}.steps{grid-template-columns:1fr}.tabs button{padding:9px 13px;font-size:.8rem}}
+@media(prefers-reduced-motion:reduce){*,*::before{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+@media(prefers-reduced-transparency:reduce){.glass{background:#1a1722;-webkit-backdrop-filter:none;backdrop-filter:none}}
+</style>
+</head>
+<body>
+<div class="sky" aria-hidden="true"><i></i><i></i><i></i></div>
+
+<nav class="glass refract">
+ <a class="brand" href="#top"><img src="assets/icon.png" alt="">Zlink</a>
+ <a class="l" href="#features">Features</a><a class="l" href="#video">Video</a><a class="l" href="#setup">Setup</a>
+ <a class="l" href="https://github.com/BBC-GOD/Zlink">GitHub</a>
+ <a class="btn main" href="https://github.com/BBC-GOD/Zlink/releases/latest/download/Zlink-Setup.exe">Download</a>
+</nav>
+
+<main id="top" class="wrap">
+<header>
+ <img class="logo" src="assets/icon.png" alt="Zlink logo" width="132" height="132">
+ <h1>Zlink</h1>
+ <p class="tag">Your Android phone, on your Windows PC.</p>
+ <p class="sub">Mirror the screen, control it with mouse and keyboard, move files and use the camera as a webcam.</p>
+ <div class="cta">
+  <a class="btn main" href="https://github.com/BBC-GOD/Zlink/releases/latest/download/Zlink-Setup.exe"><svg class="i" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <path d="M12 15V3" /> <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" /> <path d="m7 10 5 5 5-5" /> </svg> Download for Windows</a>
+  <a class="btn ghost glass refract" href="#video"><svg class="i" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <path d="M5 5a2 2 0 0 1 3.008-1.728l11.997 6.998a2 2 0 0 1 .003 3.458l-12 7A2 2 0 0 1 5 19z" /> </svg> Watch the video</a>
+ </div>
+ <p class="meta">Free and open source. Windows 10 or 11, 64-bit.</p>
+ <div class="frame glass"><img src="assets/mirror.webp" width="1176" height="801" alt="Zlink mirror settings screen"></div>
+</header>
+
+<section aria-labelledby="look">
+ <h2 id="look">Look inside the app</h2>
+ <p class="lead">Dark and light themes, a mini always-on-top window and a tray icon.</p>
+ <div class="tabs glass" role="tablist" aria-label="Screenshots">
+  <span class="lens" aria-hidden="true"></span>
+  <button role="tab" id="t1" aria-controls="p1" aria-selected="true">Mirror</button>
+  <button role="tab" id="t2" aria-controls="p2" aria-selected="false">File transfer</button>
+  <button role="tab" id="t3" aria-controls="p3" aria-selected="false">Dashboard</button>
+ </div>
+ <div class="panel" role="tabpanel" id="p1" aria-labelledby="t1"><div class="frame glass"><img src="assets/mirror.webp" width="1176" height="801" alt="Mirror tab with sound, keyboard, resolution and frame rate options"></div><p>Choose resolution, frame rate and quality, then start mirroring.</p></div>
+ <div class="panel" role="tabpanel" id="p2" aria-labelledby="t2" hidden><div class="frame glass"><img src="assets/files.webp" width="1169" height="792" alt="File transfer tab showing phone photo albums"></div><p>Browse your phone like a gallery and send files in both directions.</p></div>
+ <div class="panel" role="tabpanel" id="p3" aria-labelledby="t3" hidden><div class="frame glass"><img src="assets/dashboard.webp" width="1172" height="801" alt="Dashboard tab with battery, storage and network details"></div><p>Battery, storage and network details at a glance.</p></div>
+</section>
+
+<section id="features">
+ <h2>Everything between your phone and PC</h2>
+ <p class="lead">Connect with a USB cable, or without one using Wireless debugging.</p>
+ <div class="bento">
+  <article class="card wide glass"><div class="ic"><svg class="i" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <path d="M10 14v4" /> <path d="M18 5a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h7" /> <path d="M7 18h4" /> <rect x="15" y="9" rx="2" /> </svg></div><h3>Screen mirroring</h3><p>Control your phone with mouse and keyboard, hear its sound on the PC, open any app directly, and mirror several phones at once.</p></article>
+  <article class="card wide glass"><div class="ic"><svg class="i" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <path d="M9 20H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h3.9a2 2 0 0 1 1.69.9l.81 1.2a2 2 0 0 0 1.67.9H20a2 2 0 0 1 2 2v.5" /> <path d="M12 10v4h4" /> <path d="m12 14 1.535-1.605a5 5 0 0 1 8 1.5" /> <path d="M22 22v-4h-4" /> <path d="m22 18-1.535 1.605a5 5 0 0 1-8-1.5" /> </svg></div><h3>File transfer</h3><p>Photos, videos, music and documents in a gallery view. Drag and drop, and pick the exact destination folder.</p></article>
+  <article class="card glass"><div class="ic"><svg class="i" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <circle cx="12" cy="10" r="8" /> <circle cx="12" cy="10" r="3" /> <path d="M7 22h10" /> <path d="M12 22v-4" /> </svg></div><h3>Phone as webcam</h3><p>Take photos, record video and adjust zoom, color and exposure.</p></article>
+  <article class="card glass"><div class="ic"><svg class="i" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <path d="m12 14 4-4" /> <path d="M3.34 19a10 10 0 1 1 17.32 0" /> </svg></div><h3>Dashboard</h3><p>Notifications, calls, SMS, flashlight, lock and reboot, plus battery and storage.</p></article>
+  <article class="card glass"><div class="ic"><svg class="i" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <circle cx="18" cy="5" r="3" /> <circle cx="6" cy="12" r="3" /> <circle cx="18" cy="19" r="3" /> <line x1="8.59" x2="15.42" y1="13.51" y2="17.49" /> <line x1="15.41" x2="8.59" y1="6.51" y2="10.49" /> </svg></div><h3>Nearby Share</h3><p>Send files between this PC and paired phones or PCs on your local network, through a browser.</p></article>
+ </div>
+ <div class="chips"><span>Clipboard sync</span><span>Speed test</span><span>Packet loss test</span><span>Screenshots</span><span>Auto Wi-Fi reconnect</span><span>No root needed</span></div>
+</section>
+
+<section id="video">
+ <h2>See Zlink in action</h2>
+ <p class="lead">A video walkthrough of the app.</p>
+ <div class="video glass"><iframe src="https://www.youtube-nocookie.com/embed/nNo5cauILYI" title="Zlink video" loading="lazy" referrerpolicy="strict-origin-when-cross-origin" allow="accelerometer; encrypted-media; gyroscope; picture-in-picture; fullscreen" allowfullscreen></iframe></div>
+ <p class="meta" style="text-align:center"><a href="https://youtu.be/nNo5cauILYI">Watch on YouTube</a></p>
+</section>
+
+<section id="setup">
+ <h2>Set up in three steps</h2>
+ <p class="lead">No app is installed on your phone.</p>
+ <ol class="steps">
+  <li class="step glass"><b>1</b><h3>Install on your PC</h3><p>Run Zlink-Setup.exe. No administrator rights are needed.</p></li>
+  <li class="step glass"><b>2</b><h3>Turn on USB debugging</h3><p>In Settings, About phone, tap Build number 7 times. Then enable USB debugging in Developer options.</p></li>
+  <li class="step glass"><b>3</b><h3>Connect</h3><p>Plug in the cable, tap Allow on the phone, and open Zlink.</p></li>
+ </ol>
+</section>
+
+<section>
+ <h2>Good to know</h2><p class="lead">The details, before you download.</p>
+ <div class="faq">
+  <details class="glass"><summary>Windows says it protected my PC</summary><p>The installer is not code-signed. Choose More info, then Run anyway.</p></details>
+  <details class="glass"><summary>Which Android version do I need?</summary><p>Phone sound needs Android 11 or newer. The webcam needs Android 12 or newer.</p></details>
+  <details class="glass"><summary>Can I use the webcam in Zoom, Meet, Discord or OBS?</summary><p>Yes. Press Install camera once (administrator permission is asked), then choose Zlink Camera. Apps that only accept Media Foundation cameras, such as Windows Camera, will not list it. The phone microphone is not included.</p></details>
+  <details class="glass"><summary>Is my clipboard private?</summary><p>Clipboard sync is off by default. If you turn it on, history is stored unencrypted on your PC.</p></details>
+  <details class="glass"><summary>Will notifications and SMS work on every phone?</summary><p>No. Some phones or Android versions block parts of this.</p></details>
+ </div>
+</section>
+
+<div class="end glass">
+ <img src="assets/icon.png" alt="">
+ <h2>Get Zlink</h2>
+ <a class="btn main" href="https://github.com/BBC-GOD/Zlink/releases/latest/download/Zlink-Setup.exe"><svg class="i" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <path d="M12 15V3" /> <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" /> <path d="m7 10 5 5 5-5" /> </svg> Download for Windows</a>
+ <p class="meta"><a href="https://github.com/BBC-GOD/Zlink/releases">All releases</a></p>
+</div>
+</main>
+<footer>Zlink by Sam Paknejad. MIT License. Built with <a href="https://github.com/Genymobile/scrcpy">scrcpy</a> and ADB.</footer>
+
+<script>
+addEventListener('pointermove',e=>{const g=e.target.closest('.glass');if(!g)return;const r=g.getBoundingClientRect();g.style.setProperty('--mx',e.clientX-r.left+'px');g.style.setProperty('--my',e.clientY-r.top+'px')},{passive:true});
+
+const tabs=[...document.querySelectorAll('[role=tab]')],lens=document.querySelector('.lens');
+function move(){const t=tabs.find(t=>t.ariaSelected==='true');lens.style.width=t.offsetWidth+'px';lens.style.translate=t.offsetLeft+'px'}
+function pick(t){tabs.forEach(x=>{x.ariaSelected=x===t;x.tabIndex=x===t?0:-1;document.getElementById(x.getAttribute('aria-controls')).hidden=x!==t});move()}
+tabs.forEach((t,i)=>{t.onclick=()=>pick(t);t.onkeydown=e=>{const d={ArrowRight:1,ArrowLeft:-1}[e.key];if(d){const n=tabs[(i+d+tabs.length)%tabs.length];pick(n);n.focus()}}});
+pick(tabs[0]);document.fonts.ready.then(move);addEventListener('resize',move);
+
+/* Edge refraction (Chromium only; other browsers keep the frosted glass) */
+if(navigator.userAgentData?.brands.some(b=>b.brand==='Chromium')&&!matchMedia('(prefers-reduced-transparency:reduce)').matches){
+ const NS='http://www.w3.org/2000/svg',svg=document.createElementNS(NS,'svg');
+ svg.setAttribute('width',0);svg.setAttribute('height',0);svg.style.position='absolute';document.body.append(svg);
+ document.querySelectorAll('.refract').forEach((el,n)=>{
+  new ResizeObserver(()=>{
+   const w=el.offsetWidth,h=el.offsetHeight,c=document.createElement('canvas');c.width=w;c.height=h;
+   const x=c.getContext('2d'),d=x.createImageData(w,h),R=Math.min(w,h)/2,B=18;
+   for(let j=0;j<h;j++)for(let i=0;i<w;i++){
+    const cx=Math.max(R,Math.min(w-R,i)),cy=Math.max(R,Math.min(h-R,j)),dx=i-cx,dy=j-cy,l=Math.hypot(dx,dy)||1,k=Math.max(0,1-(R-l)/B)**2,p=(j*w+i)*4;
+    d.data[p]=128-dx/l*k*127;d.data[p+1]=128-dy/l*k*127;d.data[p+2]=128;d.data[p+3]=255}
+   x.putImageData(d,0,0);
+   svg.querySelector('#lg'+n)?.remove();
+   svg.insertAdjacentHTML('beforeend',`<filter id="lg${n}" x="0" y="0" width="${w}" height="${h}" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB"><feImage href="${c.toDataURL()}" width="${w}" height="${h}" result="m"/><feDisplacementMap in="SourceGraphic" in2="m" scale="34" xChannelSelector="R" yChannelSelector="G"/></filter>`);
+   el.style.backdropFilter=`url(#lg${n}) blur(6px) saturate(180%)`;
+  }).observe(el);
+ });
+}
+</script>
+</body>
+</html>
